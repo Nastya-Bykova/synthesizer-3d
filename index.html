@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111110">
+<title>Жизнь за окнами</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Arial,Helvetica,sans-serif;background:#10100f;color:#e3ddcf;overflow:hidden}button{font:inherit;color:inherit}
+.app{min-height:100%;height:100dvh;display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 47%,#302e29 0%,#1b1b19 38%,#10100f 75%)}
+header{display:flex;align-items:flex-start;justify-content:space-between;padding:32px clamp(18px,4vw,60px);z-index:2;pointer-events:none}
+h1{font-size:clamp(23px,3vw,34px);font-weight:500;letter-spacing:-.055em;margin:0 0 7px}.sub{color:#aaa498;font-size:14px;line-height:1.5;margin:0}.counter{font-size:13px;color:#b9b3a7;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-top:8px}.dot{width:7px;height:7px;background:#d9a453;border-radius:50%;box-shadow:0 0 12px #da9b5b}
+.stage{flex:1;position:relative;min-height:0;display:grid;place-items:center;perspective:1600px;touch-action:none;cursor:grab;outline:none;--s:min(49vh,47vw,510px);--half:calc(var(--s)/2);isolation:isolate}
+.stage:active{cursor:grabbing}.ground{position:absolute;background:radial-gradient(ellipse,#000a,transparent 68%);width:calc(var(--s)*1.6);height:calc(var(--s)*.45);transform:translateY(calc(var(--s)*.67));pointer-events:none;filter:blur(16px)}.cube{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;will-change:transform;transform:rotateX(-14deg) rotateY(-27deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;transform-style:preserve-3d;background:#272727 url('dark.png') center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px #34312c}
+.front{transform:translateZ(var(--half))}.right{transform:rotateY(90deg) translateZ(var(--half));filter:brightness(.87)}.back{transform:rotateY(180deg) translateZ(var(--half));filter:brightness(.9)}.left{transform:rotateY(-90deg) translateZ(var(--half));filter:brightness(.87)}
+.roof,.base{background-color:#262622;background-image:linear-gradient(90deg,transparent 49.6%,#151512 49.6%,#151512 50.4%,transparent 50.4%),linear-gradient(0deg,#2c2c28 49.6%,#151512 49.6%,#151512 50.4%,#2c2c28 50.4%);background-size:50% 50%;box-shadow:inset 0 0 0 6px #1c1c19,inset 0 0 70px #171714}
+.roof{transform:rotateX(90deg) translateZ(var(--half))}.base{transform:rotateX(-90deg) translateZ(var(--half));filter:brightness(.6)}
+.window{appearance:none;display:block;position:absolute;border:0;padding:0;background:transparent;cursor:pointer;transform:translateZ(.2px);outline-offset:3px;touch-action:none;isolation:isolate}.window:before{content:"";position:absolute;inset:0;background-image:url('lit.webp');background-repeat:no-repeat;background-size:var(--bw) var(--bh);background-position:var(--bx) var(--by);opacity:0;transition:opacity .28s ease;pointer-events:none}.window.on:before{opacity:1}.window:after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none;transition:border-color .15s}.window:hover:after{border-color:#f4c77c80}.window:focus-visible{outline:2px solid #f4c77c}.window.on{box-shadow:0 0 12px #e0a34819}
+footer{padding:10px 24px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:13px;z-index:2}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.control{padding:10px 16px;background:#20201e;border:1px solid #41403b;border-radius:8px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border .15s}.control:hover{background:#33312c;border-color:#877a62}.control:active{transform:scale(.97)}.control svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.hint{font-size:13px;color:#a49f94;text-align:center;margin:0;line-height:1.4}.control:focus-visible,.stage:focus-visible{outline:2px solid #d5a35b;outline-offset:3px}
+@media(max-width:600px){header{padding:23px 18px;gap:10px}.sub{max-width:215px}.counter{font-size:12px}.stage{--s:min(57vw,42vh,510px);perspective:1000px}footer{padding:10px 12px 25px}.control{padding:10px 12px;font-size:13px}.hint{font-size:12px}}@media(max-height:520px){header{padding:12px 22px}.sub{display:none}.stage{--s:min(43vh,46vw,450px)}footer{padding:5px 10px 10px;gap:5px}.control{padding:6px 12px}.hint{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.window:before,.window:after{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div><h1>Жизнь за окнами</h1><p class="sub">У каждого окна своя история.</p></div><div class="counter"><span class="dot"></span><span id="count" aria-live="polite">0 из 48 окон</span></div></header>
+<section class="stage" id="stage" tabindex="0" aria-label="Интерактивный куб. Используйте стрелки для вращения, Tab для выбора окна.">
+<div class="ground"></div><div class="cube" id="cube">
+<div class="face front"></div><div class="face right"></div><div class="face back"></div><div class="face left"></div><div class="face roof" aria-hidden="true"></div><div class="face base" aria-hidden="true"></div>
+</div>
+</section>
+<footer><div class="controls">
+<button class="control" id="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg>Включить всё</button>
+<button class="control" id="off"><svg viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg>Выключить всё</button>
+<button class="control" id="reset" title="Вернуть исходный ракурс"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Ракурс</button>
+</div><p class="hint">Перетаскивай куб, чтобы вращать его · Нажимай на окна, чтобы включать свет и звук</p></footer>
+</main>
+<script src="window-audio.js"></script>
+<script>
+const rects=[
+[130,65,215,176],[541,65,218,180],[945,65,224,180],
+[130,375,219,182],[544,375,216,185],[947,375,220,184],
+[130,680,219,178],[541,680,220,181],[946,680,220,182],
+[131,986,217,174],[542,986,216,174],[949,986,217,174]
+];
+const W=1277,H=1232,faces=[...document.querySelectorAll('.face:not(.roof):not(.base)')],windows=[],cube=document.querySelector('#cube'),stage=document.querySelector('#stage'),count=document.querySelector('#count');
+let yaw=-27,pitch=-14,drag=null,suppressUntil=0;
+function updateCount(){const n=windows.filter(w=>w.classList.contains('on')).length;count.textContent=n+' из '+windows.length+' окон';}
+function setWindow(b,on){if(b.classList.contains('on')===on)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));window.windowAudio.set(Number(b.dataset.voice),Number(b.dataset.sound),on)}
+for(let f=0;f<faces.length;f++){for(let i=0;i<rects.length;i++){const [x,y,w,h]=rects[i];const b=document.createElement('button');b.type='button';b.className='window';b.dataset.voice=f*rects.length+i;b.dataset.sound=i;b.title=window.windowAudio.names[i];b.setAttribute('aria-label', 'Сторона '+(f+1)+', окно '+(i+1)+': '+b.title);b.setAttribute('aria-pressed','false');
+Object.assign(b.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
+b.style.setProperty('--bw',W/w*100+'%');b.style.setProperty('--bh',H/h*100+'%');b.style.setProperty('--bx',x/(W-w)*100+'%');b.style.setProperty('--by',y/(H-h)*100+'%');
+b.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil)return;setWindow(b,!b.classList.contains('on'));updateCount()});faces[f].append(b);windows.push(b)}}
+function render(){cube.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg)'}
+stage.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};stage.style.cursor='grabbing'});
+window.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;stage.setPointerCapture(e.pointerId)}if(drag.moved){yaw=drag.yaw+dx*.5;pitch=Math.max(-85,Math.min(85,drag.pitch-dy*.5));render()}});
+function stop(e){if(!drag||e.pointerId!==drag.id)return;if(drag.moved)suppressUntil=performance.now()+240;drag=null;stage.style.cursor='';if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId)}
+window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);stage.addEventListener('dragstart',e=>e.preventDefault());
+stage.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=12;if(e.key==='ArrowRight')yaw+=12;if(e.key==='ArrowUp')pitch=Math.max(-85,pitch-10);if(e.key==='ArrowDown')pitch=Math.min(85,pitch+10);render()});
+document.querySelector('#on').onclick=()=>{windows.forEach(w=>setWindow(w,true));updateCount()};document.querySelector('#off').onclick=()=>{windows.forEach(w=>setWindow(w,false));updateCount()};document.querySelector('#reset').onclick=()=>{yaw=-27;pitch=-14;render()};
+render();updateCount();
+</script>
+</body></html>
